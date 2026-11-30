@@ -306,3 +306,6 @@ template class List<Service>;
 template class List<Appointment>;
 template class List<Account*>;
 template class List<Product*>;
+template class List<Client*>;
+template class List<Master*>;
+template class List<Administrator*>;

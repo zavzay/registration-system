@@ -1,0 +1,4 @@
+percent=40
+level_1=1500
+level_2=2000
+level_3=3000
