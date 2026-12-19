@@ -4,7 +4,9 @@
 #include <iostream>
 #include <iomanip>
 #include <cstring>
-#include "list.hpp"
+#include <vector>
+#include <map>
+#include <algorithm>
 
 using namespace std;
 
@@ -41,20 +43,20 @@ class DateTime {
     int y_, m_, d_, h_, mi_;
 public:
     DateTime(int y = 2024, int m = 1, int d = 1, int h = 0, int mi = 0);
-    int getYear()  const;
+    int getYear() const;
     int getMonth() const;
-    int getDay()   const;
-    int getHour()  const;  // Добавлено
-    int getMinute() const; // Добавлено
-    bool operator<(const DateTime&)  const;
+    int getDay() const;
+    int getHour() const;
+    int getMinute() const;
+    bool operator<(const DateTime&) const;
     bool operator==(const DateTime&) const;
     bool operator<=(const DateTime&) const;
-    bool operator>(const DateTime&)  const;
+    bool operator>(const DateTime&) const;
     bool operator>=(const DateTime&) const;
     bool operator!=(const DateTime&) const;
     DateTime& operator++();
-    DateTime  operator++(int);
-    DateTime  operator+(int minutes) const;
+    DateTime operator++(int);
+    DateTime operator+(int minutes) const;
     friend ostream& operator<<(ostream&, const DateTime&);
     friend istream& operator>>(istream&, DateTime&);
 };
@@ -66,18 +68,18 @@ public:
     Money(long long kop, bool);
     long long getKopecks() const;
     Money& operator=(const Money&);
-    Money  operator-() const;
+    Money operator-() const;
     Money& operator++();
-    Money  operator++(int);
+    Money operator++(int);
     Money operator+(const Money&) const;
     Money operator-(const Money&) const;
-    Money operator*(double)       const;
+    Money operator*(double) const;
     Money& operator+=(const Money&);
     Money& operator-=(const Money&);
     bool operator==(const Money&) const;
     bool operator!=(const Money&) const;
-    bool operator<(const Money&)  const;
-    bool operator>(const Money&)  const;
+    bool operator<(const Money&) const;
+    bool operator>(const Money&) const;
     bool operator<=(const Money&) const;
     bool operator>=(const Money&) const;
     friend ostream& operator<<(ostream&, const Money&);
@@ -96,10 +98,10 @@ class Service {
     int itemCount_;
 public:
     Service(const char* name = "", Money price = 0.0);
-    const char* getName()  const;
-    Money       getPrice() const;
+    const char* getName() const;
+    Money getPrice() const;
     bool addConsumable(int productId, int qty);
-    int  getItemCount() const;
+    int getItemCount() const;
     const ConsumableUsage* getItem(int i) const;
 };
 
@@ -120,24 +122,24 @@ public:
     void setEmail(const char* email);
 
     virtual const char* getRole() const = 0;
-    int getId()               const;
+    int getId() const;
     const char* getFullName() const;
-    const char* getPhone()    const;
-    const char* getEmail()    const;
+    const char* getPhone() const;
+    const char* getEmail() const;
 };
 
 class Client : public Account {
     Money bonus_;
-    int   visitCount_;
+    int visitCount_;
 public:
     Client(int id = 0, const char* name = "", const char* phone = "", const char* email = "");
     const char* getRole() const override;
-    Money getBonus()      const;
-    int   getVisitCount() const;
+    Money getBonus() const;
+    int getVisitCount() const;
     void addBonus(const Money&);
     void registerVisit();
     Client& operator++();
-    Client  operator++(int);
+    Client operator++(int);
 protected:
     void print(ostream& os) const override;
     friend Money calculateDiscount(const Client&, const Appointment&);
@@ -148,31 +150,31 @@ protected:
     Money salary_;
 public:
     Staff(int id = 0, const char* name = "", const char* phone = "", const char* email = "", Money salary = 0.0);
-    Money getSalary()       const;
-    void  setSalary(Money);
+    Money getSalary() const;
+    void setSalary(Money);
     void print(ostream& os) const override;
 };
 
 class Master : public Staff {
     char specialization_[32];
     double rating_;
-    int level_; 
-    List<Service> services_;
+    int level_;
+    vector<Service> services_;
 public:
     Master(int id = 0, const char* name = "", const char* phone = "",
            const char* email = "", Money salary = 0.0, const char* spec = "", int lvl = 1);
 
-    const char* getRole()           const override;
+    const char* getRole() const override;
     const char* getSpecialization() const;
-    double      getRating()         const;
-    void        setRating(double);
-    
-    int  getLevel() const;       
-    void setLevel(int lvl);      
+    double getRating() const;
+    void setRating(double);
+
+    int getLevel() const;
+    void setLevel(int lvl);
 
     bool addService(const Service&);
     bool hasService(const char* name) const;
-    int  getServiceCount() const;
+    int getServiceCount() const;
     const Service* getService(int i) const;
 protected:
     void print(ostream& os) const override;
@@ -190,15 +192,16 @@ public:
     Product(int id = 0, const char* name = "", Money price = 0.0, int qty = 0);
     virtual ~Product() = default;
 
-    void setName(const char* name); 
-    void setPrice(Money p);         
+    void setName(const char* name);
+    void setPrice(Money p);
+    void setQuantity(int q);
 
     virtual const char* getCategory() const = 0;
-    virtual Money getTotalValue()     const;
-    int getId()           const;
+    virtual Money getTotalValue() const;
+    int getId() const;
     const char* getName() const;
-    Money getPrice()      const;
-    int   getQuantity()   const;
+    Money getPrice() const;
+    int getQuantity() const;
     void addStock(int q);
     bool writeOff(int q);
 };
@@ -209,7 +212,7 @@ public:
     Consumable(int id = 0, const char* name = "", Money price = 0.0, int qty = 0, int minStock = 0);
     const char* getCategory() const override;
     bool isLowStock() const;
-    int  getMinStock() const;
+    int getMinStock() const;
 };
 
 class RetailProduct : public Product {
@@ -218,23 +221,23 @@ class RetailProduct : public Product {
 public:
     RetailProduct(int id = 0, const char* name = "", Money price = 0.0, int qty = 0, const char* brand = "", double markup = 1.5);
     const char* getCategory() const override;
-    const char* getBrand()    const;
-    Money getSalePrice()      const;
+    const char* getBrand() const;
+    Money getSalePrice() const;
 };
 
 class Administrator : public Staff {
     int accessLevel_;
 public:
     Administrator(int id = 0, const char* name = "", const char* phone = "", const char* email = "", Money salary = 0.0, int access = 0);
-    const char* getRole()        const override;
-    int         getAccessLevel() const;
+    const char* getRole() const override;
+    int getAccessLevel() const;
     void auditWarehouse(const Warehouse& wh);
 protected:
     void print(ostream& os) const override;
 };
 
 class Warehouse {
-    List<Product*> products_;
+    map<int, Product*> products_;
     Warehouse(const Warehouse&) = delete;
     Warehouse& operator=(const Warehouse&) = delete;
 public:
@@ -247,6 +250,7 @@ public:
     Money getTotalValue() const;
     int getCount() const;
     Product* getProduct(int i) const;
+    bool removeProduct(int id);
     void printAll(ostream& os) const;
     friend class Administrator;
 };
@@ -257,36 +261,38 @@ class Appointment {
     Master* master_;
     Service service_;
     DateTime start_, end_;
-    Status  status_;
+    Status status_;
 public:
     Appointment(int id = 0, Client* c = 0, Master* m = 0, Service s = Service(), DateTime st = DateTime(), DateTime en = DateTime());
     bool overlaps(const DateTime& s, const DateTime& e) const;
     bool complete(Warehouse& wh);
     void cancel();
-    void setStatus(Status s); // Добавлено для загрузки из файла
-    
-    int getId()                 const;
-    Client* getClient()         const;
-    Master* getMaster()         const;
+    void setStatus(Status s);
+
+    int getId() const;
+    Client* getClient() const;
+    Master* getMaster() const;
     const Service& getService() const;
-    const DateTime& getStart()  const;
-    const DateTime& getEnd()    const;
-    Status getStatus()          const;
+    const DateTime& getStart() const;
+    const DateTime& getEnd() const;
+    Status getStatus() const;
     friend Money calculateDiscount(const Client&, const Appointment&);
     friend ostream& operator<<(ostream&, const Appointment&);
 };
 
 class Schedule {
-    Master* master_;
-    List<Appointment> appts_;
+    vector<Appointment> appts_;
     int nextId_;
 public:
-    Schedule(Master* m = 0);
+    Schedule();
     Appointment* book(Client* c, Master* m, const Service& srv, DateTime start, DateTime end);
-    void addAppointment(const Appointment& a); 
+    void addAppointment(const Appointment& a);
     int getCount() const;
     Appointment* getAppointment(int i);
     Appointment& operator[](int i);
+    void removeByClient(const Client* c);
+    void removeByMaster(const Master* m);
+    bool removeById(int id);
     void printAll(ostream& os) const;
 };
 
